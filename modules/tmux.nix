@@ -9,7 +9,7 @@
     keyMode = "vi";
     escapeTime = 0;
   
-    terminal = "xterm-256color";
+    terminal = "tmux-256color";
   
     plugins = [
       pkgs.tmuxPlugins.sensible
@@ -23,7 +23,6 @@
       bind-key -n End send Escape "OF"
   
       # Theme
-      set -ga terminal-overrides ',*256col*:Tc'
       set -g status-bg colour235
       set -g status-fg colour245
       set -g status-position top

@@ -21,10 +21,6 @@
   system.primaryUser = user;
   system.stateVersion = 6;
 
-  networking.hostName      = user;
-  networking.localHostName = user;
-  networking.computerName  = user;
-
   security.pam.services.sudo_local.touchIdAuth = true;
 }
 

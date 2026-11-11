@@ -8,13 +8,17 @@
       format = "ssh";
       key = "~/.ssh/id_ed25519.pub";
       signByDefault = true; # commit.gpgsign = true (+ tag.gpgsign)
+      # gpg.ssh.allowedSignersFile → `git log --show-signature` 로컬 검증용
+      allowedSigners = ''
+        inheritlucem@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC88SeFOIz+UOH3bOEYzvkU8D4mlVjreSdAKS8As+56I
+      '';
     };
 
-    # 기존 ~/.gitignore_global 내용을 여기로 옮기기
-    # ignores = [
-    #   ".DS_Store"
-    #   # ...
-    # ];
+    # ~/.config/git/ignore (기존 ~/.gitignore_global)
+    ignores = [
+      ".DS_Store"
+      ".direnv"
+    ];
 
     settings = {
       user = {

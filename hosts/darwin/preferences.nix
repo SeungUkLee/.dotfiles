@@ -78,5 +78,6 @@
     enableKeyMapping = true; # Required to configure any key remappings
     remapCapsLockToControl = true;
   };
-}
 
+  # ₩ → ` keybinding is a home-manager option: see ./home-manager.nix
+}

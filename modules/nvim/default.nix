@@ -1,8 +1,4 @@
-{ config, pkgs, ... }:
-
-let
-  dotfiles = "${config.home.homeDirectory}/.dotfiles";
-in
+{ config, pkgs, dotfilesDir, ... }:
 
 {
   programs.neovim = {
@@ -10,9 +6,16 @@ in
     defaultEditor = true;
     # viAlias = true;
     vimAlias = true;
+    vimdiffAlias = true;
     sideloadInitLua = true;
+
+    # Only on nvim's PATH, not global
+    extraPackages = with pkgs; [
+      lazygit
+      tree-sitter
+    ];
   };
 
   home.file.".config/nvim".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/modules/nvim/config";
+    config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/modules/nvim/config";
 }

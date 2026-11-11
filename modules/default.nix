@@ -6,6 +6,7 @@
     ./zsh
 
     ./claude-code.nix
+    ./direnv.nix
     ./fzf.nix
     ./ghostty.nix
     ./git.nix
@@ -29,6 +30,7 @@
   ];
 
   home.sessionVariables = {
-    FZF_COMPLETION_TRIGGER = "**";
+    LANG = "en_US.UTF-8";
+    LC_CTYPE = "en_US.UTF-8";
   };
 }

@@ -29,12 +29,13 @@
         hostname = "mac";
         platform = "aarch64-darwin"; # use x86_64-darwin for Intel CPU
         homeDir = "/Users/seunguk";
+        dotfilesDir = "/Users/seunguk/.dotfiles"; # symlinked by rebuild.sh; used by mkOutOfStoreSymlink
       };
     in
   {
     darwinConfigurations."${mac.hostname}" = nix-darwin.lib.darwinSystem {
       specialArgs = { 
-        inherit (mac) user platform homeDir; 
+        inherit (mac) user platform homeDir dotfilesDir;
         inherit homeManagerPath; 
       };
       modules = [

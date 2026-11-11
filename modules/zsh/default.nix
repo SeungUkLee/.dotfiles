@@ -1,18 +1,22 @@
 
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, dotfilesDir, ... }:
 
 {
   programs.zsh = {
     enable = true;   
     enableCompletion = true;
 
+    # Rebuild the dump only once a day; otherwise skip the security check (-C).
+    # Glob into an array so this works without EXTENDED_GLOB.
     completionInit = ''
       autoload -Uz compinit
-      if [[ -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+      _zcompdump_stale=( ''${ZDOTDIR:-$HOME}/.zcompdump(N.mh+24) )
+      if (( $#_zcompdump_stale )); then
         compinit
       else
         compinit -C
       fi
+      unset _zcompdump_stale
     '';
 
     autocd = true;
@@ -65,23 +69,13 @@
       "..." = "cd ../..";
 
       fdm = "fd --hidden --no-ignore";
+
+      # Pick a PR / issue with fzf and view it
+      ghpv = "gh pr list | fzf | awk '{print $1}' | xargs gh pr view";
+      ghiv = "gh issue list | fzf | awk '{print $1}' | xargs gh issue view";
     };
 
     # Custom initalization
-    # initContent = ''
-    #   # Disable Ctrl-S flow control.
-    #   stty stop undef
-
-    #   # GPG needs to know which terminal is currently active.
-    #   export GPG_TTY="$(tty)"
-
-    #   # Match the previous .zshrc behavior.
-    #   WORDCHARS='''
-
-    #   # Do not highlight pasted text.
-    #   zle_highlight+=('paste:none')
-    # '';
-
     initContent = lib.mkMerge [
       (lib.mkBefore ''
         # If not running interactively, don't do anything
@@ -98,9 +92,12 @@
       ''
         [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-        # GPG needs to know which terminal is currently active.
-        export GPG_TTY="$(tty)"
-  
+        # Completion menu & substring matching ("sdf" also matches "asdf")
+        zmodload -i zsh/complist
+        zstyle ':completion:*' menu select
+        zstyle ':completion:*' use-cache on
+        zstyle ':completion:*' matcher-list 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+
         # Match the previous .zshrc behavior.
         WORDCHARS='''
   
@@ -112,5 +109,7 @@
   
   # programs.zsh.zprof.enable = true;
 
-  home.file.".p10k.zsh".source = ./p10k.zsh;
+  # Out-of-store symlink so `p10k configure` can write back to the repo
+  home.file.".p10k.zsh".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/modules/zsh/p10k.zsh";
 }
