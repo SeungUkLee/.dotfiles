@@ -89,6 +89,8 @@ step "Step 3. Check flake config (#$FLAKE_HOST) against this machine"
 info "evaluating the flake; the first run can take a while..."
 
 # One evaluation, four lines: user, home, platform, dotfilesDir
+# ${...} inside --apply is Nix interpolation, so single quotes are intended.
+# shellcheck disable=SC2016
 flake_values="$(
   "$NIX_BIN" eval --raw "$REPO_DIR#darwinConfigurations.$FLAKE_HOST.config" --apply '
     c: let user = c.system.primaryUser; in
