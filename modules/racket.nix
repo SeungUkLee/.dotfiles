@@ -50,7 +50,7 @@ let
       } > .envrc
 
       # Untracked and local-only (also in someone else's repo): .git/info/exclude,
-      # not .gitignore. compiled/ = raco make / DrRacket output next to sources.
+      # not .gitignore. compiled/ = raco make output next to sources.
       if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
         exclude=$(git rev-parse --git-path info/exclude)
         mkdir -p "$(dirname "$exclude")"

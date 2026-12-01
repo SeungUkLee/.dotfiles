@@ -72,8 +72,8 @@
 
         # Racket packages that are not in the distribution. nixpkgs can't bundle Racket
         # packages and the installation scope is the read-only store, so they go to the
-        # user scope (<addon-dir>/<version>/pkgs, shared by every dir and DrRacket on the
-        # same Racket version). This list is the source of truth; `rkt-setup` installs it.
+        # user scope (<addon-dir>/<version>/pkgs, shared by every dir on the same Racket
+        # version). This list is the source of truth; `rkt-setup` installs it.
         # Check a name before adding: `raco pkg catalog-show <name>`.
         racketPkgs = [
           "sicp"              # #lang sicp
@@ -151,7 +151,11 @@
 
         # Racket for study (PLT, EOPL, SICP, macros): `rkt-use` writes `.envrc` with
         # `use flake ~/.dotfiles#racket`. The full distribution already has eopl, plai,
-        # redex, typed-racket, syntax/parse, macro-debugger and DrRacket.
+        # redex, typed-racket, syntax/parse and macro-debugger. Its DrRacket (a bare
+        # binary, not a .app on macOS) is unused: editing is nvim/Zed, macro stepping is
+        # macro-debugger/stepper-text in the REPL. Not racket-minimal: racket-langserver
+        # pulls drracket-tool-lib and gui-lib anyway, and the libraries above would
+        # become raco installs.
         racket = racketShell;
       };
 
