@@ -84,6 +84,12 @@
         # There configs should be set before p10k instant prompt
         # Disable Ctrl-S flow control.
         stty stop undef
+
+        # Load direnv env before p10k instant prompt so its log output doesn't trigger the warning;
+        # the regular `direnv hook` (added later by home-manager) then has nothing to print.
+        if (( ''${+commands[direnv]} )); then
+          emulate zsh -c "$(direnv export zsh)"
+        fi
   
         if [[ -r "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
           source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
