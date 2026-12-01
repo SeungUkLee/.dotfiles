@@ -27,6 +27,15 @@ return {
           -- expander rejects (bogus "no #lang" diagnostics).
           filetypes = { "racket" },
         },
+        -- ocamllsp comes from the ~/.dotfiles#ocaml devShell (or the repo's ./_opam
+        -- switch after `ml-use --opam`), never mason: it must match the compiler.
+        -- Cross-module info comes from dune's build: run `dune build` (or --watch) once.
+        ocamllsp = {
+          mason = false,
+          -- lspconfig's list minus "reason" (not used). :LspOcamllspSwitchImplIntf
+          -- jumps between .ml and .mli.
+          filetypes = { "ocaml", "ocamlinterface", "ocamllex", "menhir", "dune" },
+        },
       },
     },
   },
@@ -35,7 +44,7 @@ return {
     -- function form extends LazyVim's list instead of replacing it
     opts = function(_, opts)
       opts.ensure_installed = opts.ensure_installed or {}
-      vim.list_extend(opts.ensure_installed, { "haskell", "racket", "scheme" })
+      vim.list_extend(opts.ensure_installed, { "haskell", "racket", "scheme", "ocaml", "ocaml_interface", "ocamllex", "menhir" })
     end,
   },
 }

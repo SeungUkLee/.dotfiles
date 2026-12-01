@@ -7,6 +7,7 @@
     # come from the project devShell:
     # - haskell: `haskell-language-server-wrapper` (HLS matches the project's GHC)
     # - racket: `racket --lib racket-langserver` (~/.dotfiles#racket + rkt-setup)
-    extensions = [ "haskell" "racket" ];
+    # - ocaml: `ocamllsp` (~/.dotfiles#ocaml, or the repo's ./_opam after ml-use --opam)
+    extensions = [ "haskell" "racket" "ocaml" ];
   };
 }

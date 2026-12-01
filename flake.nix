@@ -141,6 +141,112 @@
             fi
           '';
         };
+
+        # OCaml: one package set, so the compiler, ocaml-lsp, utop and every library
+        # agree (a library built for another compiler fails with "inconsistent
+        # assumptions"). Libraries go in buildInputs: findlib's setup hook puts them on
+        # OCAMLPATH, which dune, ocamlfind, utop and ocaml-lsp read. All prebuilt in the
+        # cache for the default set; ocaml-ng.ocamlPackages_4_14 is not (and its
+        # ocaml-lsp is broken), so pre-5 code goes through `ml-use --opam` instead.
+        # Check a name before adding: `nix eval nixpkgs#ocamlPackages.<name>.version`.
+        ocp = pkgs.ocamlPackages;
+        ocamlTools = (with ocp; [
+          ocaml
+          dune_3
+          findlib    # ocamlfind; also sets OCAMLPATH from buildInputs
+          utop
+          ocaml-lsp  # ocamllsp, for nvim and Zed
+          odoc
+          menhir     # parser generator binary (menhirLib below is its runtime)
+          ocamlbuild # pre-dune repos: _tags, myocamlbuild.ml
+        ]) ++ [
+          pkgs.ocamlformat # version may differ from a repo's .ocamlformat; only for own code
+        ];
+        ocamlLibs = with ocp; [
+          # PL: parsing, pretty printing, binders, numbers, deriving
+          menhirLib
+          sedlex
+          camlp-streams # Stream/Genlex, removed from the 5.x stdlib; old lecture/paper parsers
+          ppxlib
+          ppx_deriving  # [@@deriving show, eq, ord, map, ...]
+          visitors      # Pottier's [@@deriving visitors] for ASTs
+          pprint
+          fix
+          unionFind     # type inference (unification)
+          bindlib       # binders, substitution
+          zarith        # arbitrary precision integers / rationals
+          ocamlgraph
+          fmt
+          logs
+          cmdliner
+          re
+          yojson
+          containers
+          # Testing (CS3110: ounit2, qcheck, bisect_ppx)
+          ounit2
+          alcotest
+          qcheck
+          qcheck-alcotest
+          ppx_expect
+          ppx_inline_test
+          bisect_ppx
+          # Not mdx: it links a `logs` built without lwt, which clashes with utop's/eio's
+          # (findlib: "Package logs has multiple definitions").
+          # Real World OCaml (Jane Street)
+          base
+          stdio
+          core
+          core_unix
+          ppx_jane
+          async
+          # OCaml 5: effect handlers, domains, lock-free structures
+          domainslib    # Task pool over domains
+          eio           # effects-based direct-style IO
+          eio_main
+          saturn        # lock-free queues/stacks
+          kcas          # multi-word compare-and-set, STM
+          domain-local-await
+          dscheck       # model checker for lock-free code
+          lwt           # monadic concurrency, to compare with effects
+        ];
+        ocamlShell = pkgs.mkShell {
+          packages = ocamlTools;
+          buildInputs = ocamlLibs;
+          OCAMLRUNPARAM = "b"; # backtraces on uncaught exceptions
+          # `#use "topfind";;` in the plain `ocaml` toplevel (course notes do this);
+          # topfind lives in findlib's site-lib, not in the compiler's stdlib dir.
+          OCAMLTOP_INCLUDE_PATH = "${ocp.findlib}/lib/ocaml/${ocp.ocaml.version}/site-lib";
+        };
+
+        # Local opam switch (`ml-use --opam`) for repos the shared set can't serve: an
+        # older compiler (4.x), pinned versions, libraries not in nixpkgs. opam builds the
+        # compiler it picks from the repo's *.opam constraints into ./_opam; Nix only
+        # gives opam itself and C libraries/tools (no OCaml, so nothing mixes with the
+        # switch). Depexts are off: opam would reach for Homebrew; C libs come from here.
+        ocamlOpamShell = pkgs.mkShell {
+          packages = with pkgs; [
+            opam
+            pkg-config
+            gnumake
+            gnum4
+            gnupatch
+            rsync # opam copies local sources with rsync; macOS openrsync breaks it
+            unzip
+            git
+            curl
+          ];
+          buildInputs = with pkgs; [
+            # C libraries common opam packages bind (zarith, ctypes, ssl, lwt/libev, ...)
+            gmp
+            libffi
+            zlib
+            openssl
+            libev
+            sqlite
+          ];
+          OPAMNODEPEXTS = "1";
+          OCAMLRUNPARAM = "b";
+        };
       in
       {
         haskell = mkHaskellShell pkgs.haskellPackages;
@@ -157,6 +263,12 @@
         # pulls drracket-tool-lib and gui-lib anyway, and the libraries above would
         # become raco installs.
         racket = racketShell;
+
+        # OCaml for study (PL papers, university courses, OCaml 5 effects/parallelism):
+        # `ml-use` writes `.envrc` with `use flake ~/.dotfiles#ocaml`.
+        ocaml = ocamlShell;
+        # `ml-use --opam`: per-repo opam switch in ./_opam (see ocamlOpamShell).
+        ocaml-opam = ocamlOpamShell;
       };
 
     darwinConfigurations."${mac.hostname}" = nix-darwin.lib.darwinSystem {
