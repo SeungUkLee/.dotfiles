@@ -17,6 +17,7 @@
       "google-chrome"
       "discord" "notion"
       "rectangle" "stats"
+      "claude"
     ];
   };
 }

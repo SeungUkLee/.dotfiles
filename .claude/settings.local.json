@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(direnv allow *)",
+      "Bash(python3 -)",
+      "Bash(nix develop *)"
+    ]
+  }
+}
