@@ -69,6 +69,78 @@
             zlib
           ]);
         };
+
+        # Racket packages that are not in the distribution. nixpkgs can't bundle Racket
+        # packages and the installation scope is the read-only store, so they go to the
+        # user scope (<addon-dir>/<version>/pkgs, shared by every dir and DrRacket on the
+        # same Racket version). This list is the source of truth; `rkt-setup` installs it.
+        # Check a name before adding: `raco pkg catalog-show <name>`.
+        racketPkgs = [
+          "sicp"              # #lang sicp
+          "racket-langserver" # LSP for nvim and Zed
+          # "pie"             # The Little Typer
+          # "beautiful-racket"
+        ];
+        # Changes when the list or the Racket version changes, so the shellHook notices.
+        racketStamp = ".dotfiles-pkgs-"
+          + builtins.substring 0 12 (builtins.hashString "sha256"
+              (pkgs.racket.version + " " + builtins.concatStringsSep " " racketPkgs));
+        rkt-setup = pkgs.writeShellApplication {
+          name = "rkt-setup";
+          runtimeInputs = [ pkgs.racket pkgs.coreutils ];
+          text = ''
+            dir=$(racket -e "(display (build-path (find-system-path 'addon-dir) (version)))")
+            echo "rkt-setup: installing into $dir (user scope): ${toString racketPkgs}"
+            raco pkg install --scope user --auto --skip-installed --batch ${toString racketPkgs}
+            mkdir -p "$dir"
+            rm -f "$dir"/.dotfiles-pkgs-*
+            touch "$dir/${racketStamp}"
+            echo "rkt-setup: done"
+          '';
+        };
+        # A cloned repo or paper implementation declares its own deps in info.rkt
+        # (`deps`, `build-deps`). Installs them into the current user scope (shared, or
+        # ./.racket after `rkt-use --isolated`). Doesn't `raco pkg install --link` the
+        # repo itself: the link outlives a deleted clone and collides on collection names.
+        rkt-deps = pkgs.writeShellApplication {
+          name = "rkt-deps";
+          runtimeInputs = [ pkgs.racket ];
+          text = ''
+            case "''${1:-}" in
+              ""|-n) ;;
+              *) echo "usage: rkt-deps [-n]   (-n: only list the deps; run in the repo)" >&2; exit 1 ;;
+            esac
+            # Command substitution (not < <(...)) so a failing script stops here.
+            out=$(racket ${./lib/rkt-deps.rkt} "$PWD")
+            deps=()
+            [ -z "$out" ] || mapfile -t deps <<< "$out"
+            if [ ''${#deps[@]} -eq 0 ]; then
+              echo "rkt-deps: no deps outside this repo in any info.rkt"
+              exit 0
+            fi
+            echo "rkt-deps: ''${deps[*]}"
+            [ "''${1:-}" = -n ] && exit 0
+            # Already-installed deps (any scope) are filtered out by the script.
+            raco pkg install --scope user --auto --skip-installed --batch "''${deps[@]}"
+          '';
+        };
+        racketShell = pkgs.mkShell {
+          packages = [
+            pkgs.racket
+            rkt-setup
+            rkt-deps
+            # Chez Scheme (`scheme`, `petite`): miniKanren, nanopass and other repos
+            # written in plain Scheme rather than Racket.
+            pkgs.chez
+          ];
+          # Only a file check (no racket startup, no network): direnv stays fast.
+          # Mirrors Racket's addon-dir: PLTADDONDIR, else $XDG_DATA_HOME/racket.
+          shellHook = ''
+            if [ ! -e "''${PLTADDONDIR:-''${XDG_DATA_HOME:-$HOME/.local/share}/racket}/${pkgs.racket.version}/${racketStamp}" ]; then
+              echo "racket: declared packages (${toString racketPkgs}) not installed for ${pkgs.racket.version} -> run rkt-setup" >&2
+            fi
+          '';
+        };
       in
       {
         haskell = mkHaskellShell pkgs.haskellPackages;
@@ -76,6 +148,11 @@
         # singletons-base 3.4 (GHC 9.10) has a Custom Setup needing Cabal < 3.13,
         # which HLS's `cabal repl --with-repl` (needs Cabal >= 3.15) rejects.
         haskell-ghc912 = mkHaskellShell pkgs.haskell.packages.ghc912;
+
+        # Racket for study (PLT, EOPL, SICP, macros): `rkt-use` writes `.envrc` with
+        # `use flake ~/.dotfiles#racket`. The full distribution already has eopl, plai,
+        # redex, typed-racket, syntax/parse, macro-debugger and DrRacket.
+        racket = racketShell;
       };
 
     darwinConfigurations."${mac.hostname}" = nix-darwin.lib.darwinSystem {

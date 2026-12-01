@@ -13,6 +13,7 @@
     ./haskell.nix
     ./herdr.nix
     ./lsd.nix
+    ./racket.nix
     ./tmux.nix
     ./zed.nix
   ];

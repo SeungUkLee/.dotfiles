@@ -18,9 +18,14 @@ return {
             },
           },
         },
+        -- racket-langserver is a raco package in the user scope, installed by
+        -- rkt-setup in the ~/.dotfiles#racket devShell; `racket` comes from that shell.
         racket_langserver = {
           mason = false,
           cmd = { "racket", "--lib", "racket-langserver" },
+          -- Not "scheme": .ss/.scm/.sls files are usually Chez/R6RS, which the Racket
+          -- expander rejects (bogus "no #lang" diagnostics).
+          filetypes = { "racket" },
         },
       },
     },
@@ -30,7 +35,7 @@ return {
     -- function form extends LazyVim's list instead of replacing it
     opts = function(_, opts)
       opts.ensure_installed = opts.ensure_installed or {}
-      vim.list_extend(opts.ensure_installed, { "haskell" })
+      vim.list_extend(opts.ensure_installed, { "haskell", "racket", "scheme" })
     end,
   },
 }

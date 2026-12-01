@@ -3,8 +3,10 @@
 {
   programs.zed-editor = {
     enable = true;
-    # The Haskell extension runs `haskell-language-server-wrapper` from PATH.
-    # Zed loads the project's direnv env, so HLS comes from the project devShell.
-    extensions = [ "haskell" ];
+    # Language servers come from PATH; Zed loads the project's direnv env, so they
+    # come from the project devShell:
+    # - haskell: `haskell-language-server-wrapper` (HLS matches the project's GHC)
+    # - racket: `racket --lib racket-langserver` (~/.dotfiles#racket + rkt-setup)
+    extensions = [ "haskell" "racket" ];
   };
 }
