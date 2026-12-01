@@ -10,6 +10,7 @@
     ./fzf.nix
     ./ghostty.nix
     ./git.nix
+    ./haskell.nix
     ./herdr.nix
     ./lsd.nix
     ./tmux.nix
