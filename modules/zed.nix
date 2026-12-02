@@ -8,6 +8,7 @@
     # - haskell: `haskell-language-server-wrapper` (HLS matches the project's GHC)
     # - racket: `racket --lib racket-langserver` (~/.dotfiles#racket + rkt-setup)
     # - ocaml: `ocamllsp` (~/.dotfiles#ocaml, or the repo's ./_opam after ml-use --opam)
-    extensions = [ "haskell" "racket" "ocaml" ];
+    # - scala: `metals` (~/.dotfiles#scala, JAVA_HOME from the same shell)
+    extensions = [ "haskell" "racket" "ocaml" "scala" ];
   };
 }

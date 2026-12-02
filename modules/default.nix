@@ -15,6 +15,7 @@
     ./lsd.nix
     ./ocaml.nix
     ./racket.nix
+    ./scala.nix
     ./tmux.nix
     ./zed.nix
   ];

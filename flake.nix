@@ -247,6 +247,26 @@
           OPAMNODEPEXTS = "1";
           OCAMLRUNPARAM = "b";
         };
+
+        # Scala: like Haskell/cabal, Nix gives only the tools. The Scala version and
+        # libraries come from each project's build (build.sbt, project/build.properties,
+        # `//> using` directives) and coursier downloads them (~/Library/Caches/Coursier).
+        # sbt's launcher runs the sbt version a repo pins, so sbt 1.x repos still work.
+        # JDK 21 (LTS): Scala 3 needs 17+. sbt, metals, scala-cli, scala and scalafmt
+        # default to `jre` = this same JDK, so everything stays prebuilt in the cache;
+        # JAVA_HOME makes forked JVMs (sbt run/test, Bloop, metals' build server) use it.
+        scalaJdk = pkgs.jdk21;
+        scalaShell = pkgs.mkShell {
+          packages = (with pkgs; [
+            sbt
+            scala-cli   # single files and small exercises: `scala-cli run .`, `scala-cli repl`
+            scala_3     # `scala` REPL / runner
+            metals      # LSP for nvim (nvim-metals) and Zed
+            scalafmt
+            coursier    # `cs`: fetch/launch other JVM tools
+          ]) ++ [ scalaJdk ];
+          JAVA_HOME = scalaJdk.home;
+        };
       in
       {
         haskell = mkHaskellShell pkgs.haskellPackages;
@@ -269,6 +289,10 @@
         ocaml = ocamlShell;
         # `ml-use --opam`: per-repo opam switch in ./_opam (see ocamlOpamShell).
         ocaml-opam = ocamlOpamShell;
+
+        # Scala 3 for study (Functional Programming in Scala): `sc-use` writes `.envrc`
+        # with `use flake ~/.dotfiles#scala` (see scalaShell).
+        scala = scalaShell;
       };
 
     darwinConfigurations."${mac.hostname}" = nix-darwin.lib.darwinSystem {

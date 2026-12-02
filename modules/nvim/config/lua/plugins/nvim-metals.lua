@@ -8,6 +8,14 @@ return {
     opts = function()
       local metals_config = require("metals").bare_config()
 
+      metals_config.settings = {
+        -- `metals` comes from the ~/.dotfiles#scala devShell (PATH, with JAVA_HOME set
+        -- there), never a copy nvim-metals bootstraps with coursier.
+        useGlobalExecutable = true,
+        showImplicitArguments = true,
+        showInferredType = true,
+      }
+
       metals_config.on_attach = function(client, bufnr)
         -- your on_attach function
       end
@@ -23,6 +31,13 @@ return {
         end,
         group = nvim_metals_group,
       })
+    end,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter",
+    opts = function(_, opts)
+      opts.ensure_installed = opts.ensure_installed or {}
+      vim.list_extend(opts.ensure_installed, { "scala" })
     end,
   },
 }
