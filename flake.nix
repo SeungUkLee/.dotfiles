@@ -247,6 +247,54 @@
           OPAMNODEPEXTS = "1";
           OCAMLRUNPARAM = "b";
         };
+
+        # Rust: Nix gives rustup, cargo tools and C libraries; rustup manages the
+        # toolchains (~/.rustup). Cloned repos often pin a version or nightly in
+        # rust-toolchain.toml (paper code, compilers, Miri, -Z flags), and rustup's
+        # proxies (cargo, rustc, rust-analyzer, ... in the rustup package) follow it
+        # per directory. rust-analyzer is a rustup component, so it always matches
+        # the toolchain in use. `rs-setup` installs the default toolchains.
+        # Debugger: rust-lldb uses `lldb` from PATH, i.e. the Command Line Tools'
+        # /usr/bin/lldb (signed debugserver; nixpkgs' lldb has none on macOS).
+        rustToolchains = {
+          stable = [ "rust-analyzer" "rust-src" "clippy" "rustfmt" "llvm-tools" ];
+          nightly = [ "rust-src" "miri" "rust-analyzer" ]; # Miri: UB checker for unsafe code
+        };
+        rs-setup = pkgs.writeShellApplication {
+          name = "rs-setup";
+          runtimeInputs = [ pkgs.rustup ];
+          text = ''
+            ${pkgs.lib.concatStrings (pkgs.lib.mapAttrsToList (tc: comps: ''
+              echo "rs-setup: ${tc} (${toString comps})"
+              rustup toolchain install ${tc} --profile minimal ${pkgs.lib.concatMapStrings (c: "--component ${c} ") comps}
+            '') rustToolchains)}
+            rustup default stable
+            echo "rs-setup: done. Update later: rustup update"
+          '';
+        };
+        rustShell = pkgs.mkShell {
+          packages = (with pkgs; [
+            rustup
+            cargo-expand    # macro expansion
+            cargo-show-asm  # cargo asm: asm / LLVM IR / MIR of one function
+            cargo-nextest
+            bacon           # background cargo check/test/clippy
+            hyperfine       # command-line benchmarks
+            samply          # sampling profiler (macOS, Firefox profiler UI)
+            pkg-config
+          ]) ++ [ rs-setup ];
+          # C libraries *-sys crates commonly link against
+          buildInputs = with pkgs; [ openssl zlib libiconv ];
+          RUST_BACKTRACE = "1";
+          # Only a file check (no rustup call): direnv stays fast. `cargo install`
+          # binaries (~/.cargo/bin) go after the Nix tools on PATH.
+          shellHook = ''
+            if ! compgen -G "''${RUSTUP_HOME:-$HOME/.rustup}/toolchains/stable-*" > /dev/null; then
+              echo "rust: no stable toolchain in ''${RUSTUP_HOME:-$HOME/.rustup} -> run rs-setup" >&2
+            fi
+            export PATH="$PATH:''${CARGO_HOME:-$HOME/.cargo}/bin"
+          '';
+        };
       in
       {
         haskell = mkHaskellShell pkgs.haskellPackages;
@@ -269,6 +317,11 @@
         ocaml = ocamlShell;
         # `ml-use --opam`: per-repo opam switch in ./_opam (see ocamlOpamShell).
         ocaml-opam = ocamlOpamShell;
+
+        # Rust for study (systems, concurrency, compilers, paper code, others' repos):
+        # `rs-use` writes `.envrc` with `use flake ~/.dotfiles#rust`. Toolchains come
+        # from rustup and follow a repo's rust-toolchain.toml (see rustShell).
+        rust = rustShell;
       };
 
     darwinConfigurations."${mac.hostname}" = nix-darwin.lib.darwinSystem {
