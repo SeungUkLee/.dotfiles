@@ -22,7 +22,10 @@ require("lazy").setup({
     -- { import = "lazyvim.plugins.extras.formatting.prettier" },
     -- { import = "lazyvim.plugins.extras.lang.typescript" },
     -- { import = "lazyvim.plugins.extras.lang.json" },
-    -- { import = "lazyvim.plugins.extras.lang.rust" },
+    -- Rust: rustaceanvim + crates.nvim. rust-analyzer comes from PATH (rustup proxy in
+    -- the ~/.dotfiles#rust devShell), so it matches the repo's toolchain; mason only
+    -- installs codelldb (debugger).
+    { import = "lazyvim.plugins.extras.lang.rust" },
     -- { import = "lazyvim.plugins.extras.lang.tailwind" },
     -- { import = "lazyvim.plugins.extras.coding.copilot" },
     -- { import = "lazyvim.plugins.extras.util.mini-hipatterns" },

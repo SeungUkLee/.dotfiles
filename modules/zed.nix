@@ -8,6 +8,8 @@
     # - haskell: `haskell-language-server-wrapper` (HLS matches the project's GHC)
     # - racket: `racket --lib racket-langserver` (~/.dotfiles#racket + rkt-setup)
     # - ocaml: `ocamllsp` (~/.dotfiles#ocaml, or the repo's ./_opam after ml-use --opam)
+    # - rust: built in; `rust-analyzer` is the rustup proxy from ~/.dotfiles#rust, so it
+    #   follows the repo's rust-toolchain.toml
     extensions = [ "haskell" "racket" "ocaml" ];
   };
 }
