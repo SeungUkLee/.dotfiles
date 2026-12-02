@@ -10,6 +10,7 @@
     # - ocaml: `ocamllsp` (~/.dotfiles#ocaml, or the repo's ./_opam after ml-use --opam)
     # - rust: built in; `rust-analyzer` is the rustup proxy from ~/.dotfiles#rust, so it
     #   follows the repo's rust-toolchain.toml
-    extensions = [ "haskell" "racket" "ocaml" ];
+    # - scala: `metals` (~/.dotfiles#scala, JAVA_HOME from the same shell)
+    extensions = [ "haskell" "racket" "ocaml" "scala" ];
   };
 }
