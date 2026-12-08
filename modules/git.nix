@@ -10,7 +10,7 @@
       signByDefault = true; # commit.gpgsign = true (+ tag.gpgsign)
       # gpg.ssh.allowedSignersFile → `git log --show-signature` 로컬 검증용
       allowedSigners = ''
-        inheritlucem@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC88SeFOIz+UOH3bOEYzvkU8D4mlVjreSdAKS8As+56I
+        inheritlucem@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOqUaNQ1gsPIotwy5i7WilkLSILwL0TPyIloNvO3QDB7
       '';
     };
 

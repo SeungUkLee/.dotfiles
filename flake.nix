@@ -25,11 +25,11 @@
     let
       homeManagerPath = ./modules;
       mac = {
-        user = "seunguk";
+        user = "seunguklee";
         hostname = "mac";
         platform = "aarch64-darwin"; # use x86_64-darwin for Intel CPU
-        homeDir = "/Users/seunguk";
-        dotfilesDir = "/Users/seunguk/.dotfiles"; # symlinked by rebuild.sh; used by mkOutOfStoreSymlink
+        homeDir = "/Users/seunguklee";
+        dotfilesDir = "/Users/seunguklee/.dotfiles"; # symlinked by rebuild.sh; used by mkOutOfStoreSymlink
       };
     in
   {
